@@ -1,9 +1,13 @@
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="RxBasket | Generic & Margin Simulator", layout="centered")
+st.set_page_config(
+    page_title="RxBasket | Generic & Margin Simulator", layout="centered"
+)
 st.title("💊 RxBasket: Generic Switch & Margin Simulator")
-st.caption("Compare branded monthly prescriptions against Jan Aushadhi equivalents.")
+st.caption(
+    "Compare branded monthly prescriptions against Jan Aushadhi equivalents."
+)
 
 
 # Load dataset safely
@@ -32,8 +36,13 @@ basket = []
 # Add database selections
 for drug in selected_drugs:
   row = df[df["Brand Name"] == drug].iloc[0]
+  b_mrp = float(row["Brand MRP (₹)"])
+  g_mrp = float(row["Jan Aushadhi Price (₹)"])
+  pack_size = str(row["Pack Size"])
+
   strips = st.number_input(
-      f"Strips/month for **{drug}** ({row['Active Salt']} — {row['Pack Size']}):",
+      f"**{drug}** ({row['Active Salt']}) | Pack: **{pack_size}** | Branded:"
+      f" ₹{b_mrp:.2f} vs. Jan Aushadhi: ₹{g_mrp:.2f} — Strips/month:",
       min_value=1,
       max_value=30,
       value=2,
@@ -42,13 +51,12 @@ for drug in selected_drugs:
   basket.append({
       "Medicine": drug,
       "Active Salt": row["Active Salt"],
+      "Pack Size": pack_size,
       "Strips/Mo": strips,
-      "Branded MRP (₹)": float(row["Brand MRP (₹)"]),
-      "Jan Aushadhi MRP (₹)": float(row["Jan Aushadhi Price (₹)"]),
-      "Branded Bill (₹)": round(float(row["Brand MRP (₹)"]) * strips, 2),
-      "Jan Aushadhi Bill (₹)": round(
-          float(row["Jan Aushadhi Price (₹)"]) * strips, 2
-      ),
+      "Branded MRP (₹)": b_mrp,
+      "Jan Aushadhi MRP (₹)": g_mrp,
+      "Branded Bill (₹)": round(b_mrp * strips, 2),
+      "Jan Aushadhi Bill (₹)": round(g_mrp * strips, 2),
   })
 
 # Add unlisted medicines (supports multiple custom entries)
@@ -56,18 +64,19 @@ with st.expander(
     "➕ Add Medicine Not Listed in Database (e.g., CTD 12.5, Roxid 150)"
 ):
   with st.form("custom_drug_form", clear_on_submit=True):
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns([2, 2, 1.5])
     c_name = c1.text_input("Brand Name (e.g., CTD 12.5)")
     c_salt = c2.text_input("Active Salt (e.g., Chlorthalidone 12.5mg)")
+    c_pack = c3.text_input("Pack Size", value="10 Tablets")
 
-    c3, c4, c5 = st.columns(3)
-    c_b_mrp = c3.number_input(
+    c4, c5, c6 = st.columns(3)
+    c_b_mrp = c4.number_input(
         "Branded Strip MRP (₹)", min_value=0.0, step=1.0, format="%.2f"
     )
-    c_g_mrp = c4.number_input(
+    c_g_mrp = c5.number_input(
         "Jan Aushadhi MRP (₹)", min_value=0.0, step=1.0, format="%.2f"
     )
-    c_strips = c5.number_input("Strips/Month", min_value=1, max_value=30, value=2)
+    c_strips = c6.number_input("Strips/Month", min_value=1, max_value=30, value=2)
 
     submitted = st.form_submit_button("Add to Prescription")
     if submitted:
@@ -75,13 +84,14 @@ with st.expander(
         st.session_state.custom_drugs.append({
             "Medicine": f"{c_name.strip()} (Custom)",
             "Active Salt": c_salt.strip() if c_salt.strip() else "Not specified",
+            "Pack Size": c_pack.strip() if c_pack.strip() else "1 Strip",
             "Strips/Mo": c_strips,
             "Branded MRP (₹)": c_b_mrp,
             "Jan Aushadhi MRP (₹)": c_g_mrp,
             "Branded Bill (₹)": round(c_b_mrp * c_strips, 2),
             "Jan Aushadhi Bill (₹)": round(c_g_mrp * c_strips, 2),
         })
-        st.success(f"Added {c_name.strip()} to basket.")
+        st.success(f"Added {c_name.strip()} ({c_pack.strip()}) to basket.")
       else:
         st.warning("Please enter a medicine name and a Branded MRP above ₹0.")
 
@@ -130,6 +140,7 @@ if basket:
     patient_cols = [
         "Medicine",
         "Active Salt",
+        "Pack Size",
         "Strips/Mo",
         "Branded Bill (₹)",
         "Jan Aushadhi Bill (₹)",
@@ -190,6 +201,7 @@ if basket:
     st.dataframe(
         retailer_df[[
             "Medicine",
+            "Pack Size",
             "Branded Bill (₹)",
             "Branded Profit (₹)",
             "Jan Aushadhi Bill (₹)",
