@@ -3,6 +3,8 @@
 
 🔗 **Live App:** [rx-basket-abhinav.streamlit.app](https://rx-basket-abhinav.streamlit.app)
 
+> ⚠️ **Medical Disclaimer:** This tool is strictly for educational and economic simulation purposes. **Always consult a registered doctor or licensed pharmacist before switching or substituting any prescribed medication.**
+
 ---
 
 ## 📌 Overview
