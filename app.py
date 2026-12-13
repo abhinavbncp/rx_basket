@@ -8,6 +8,10 @@ st.title("💊 RxBasket: Generic Switch & Margin Simulator")
 st.caption(
     "Compare branded monthly prescriptions against Jan Aushadhi equivalents."
 )
+st.warning(
+    "⚠️ **Medical Notice:** Before changing any dose or prescription, always"
+    " consult a registered doctor or licensed pharmacist."
+)
 
 
 # Load dataset safely
@@ -218,7 +222,7 @@ else:
 
 st.divider()
 st.caption(
-    "Built by **Abhinav Singh** | FY B.Pharm, SVKM's BNCP (Mumbai) •"
-    " Launched: Dec 13, 2026 • Built with AI-assisted coding •"
-    " [GitHub](https://github.com/abhinavbncp/rx_basket)"
+    "**For educational use only.** • Built by **Abhinav Singh** | FY B.Pharm,"
+    " SVKM's BNCP (Mumbai) • Launched: Dec 13, 2026 • Built with AI-assisted"
+    " coding • [GitHub](https://github.com/abhinavbncp/rx_basket)"
 )
