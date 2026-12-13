@@ -219,5 +219,6 @@ else:
 st.divider()
 st.caption(
     "Built by **Abhinav Singh** | FY B.Pharm, SVKM's BNCP (Mumbai) •"
+    " Launched: Dec 13, 2026 • Built with AI-assisted coding •"
     " [GitHub](https://github.com/abhinavbncp/rx_basket)"
 )
