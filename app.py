@@ -215,3 +215,9 @@ else:
       "Select at least one medicine from the database or add a custom"
       " medicine above."
   )
+
+st.divider()
+st.caption(
+    "Built by **Abhinav Singh** | FY B.Pharm, SVKM's BNCP (Mumbai) •"
+    " [GitHub](https://github.com/abhinavbncp/rx_basket)"
+)
